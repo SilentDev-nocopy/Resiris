@@ -103,5 +103,7 @@ If PyResy is not next to this checkout, set `RESIRIS_PROTOTYPE_DIR`.
 
 - [`txt/info/`](txt/info/) - syntax, types, modules, hardware notes
 - [`txt/ideas/`](txt/ideas/) - design notes
+- [`BUGS.md`](BUGS.md) - chronological bug log, including shared-source defects
+  first seen on the device build
 - [Galena](https://github.com/SilentDev-nocopy/Galena.git) - the device this
   language was written for
