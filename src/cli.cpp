@@ -78,7 +78,9 @@ void set_frontend_visibility(bool enabled) {
     out << "enabled\n";
 }
 
-const char* exception_name(const std::exception& error) {
+// Only call this for Resiris errors. dynamic_cast on a foreign std::exception
+// (e.g. std::bad_alloc) is not the right tool for non-Resiris failures.
+const char* exception_name(const ResirisError& error) {
     if (dynamic_cast<const ResirisSyntaxError*>(&error)) {
         return "ResirisSyntaxError";
     }
@@ -100,7 +102,10 @@ const char* exception_name(const std::exception& error) {
     if (dynamic_cast<const FunctionError*>(&error)) {
         return "FunctionError";
     }
-    return "RuntimeErrorResiris";
+    if (dynamic_cast<const ModuleError*>(&error)) {
+        return "ModuleError";
+    }
+    return "ResirisError";
 }
 
 bool has_suffix(const std::string& value, const std::string& suffix) {
