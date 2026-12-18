@@ -1,9 +1,6 @@
 # Resiris bug log
 
-A chronological record of defects in this repository, plus defects in shared
-source files that were first observed in the device build. Entries are in
-English, as in the rest of the project. When something breaks, add a row and a
-short section explaining how it arose.
+A chronological record of defects found in Resiris.
 
 ## Scope
 
