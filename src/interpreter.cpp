@@ -668,6 +668,29 @@ Value Interpreter::evaluate(const std::shared_ptr<Expression>& expression) {
 
         case ExprKind::Binary: {
             auto binary = std::static_pointer_cast<BinaryExpr>(expression);
+
+            // Flatten a left-associated '+' chain so "a + b + c + ..." evaluates
+            // iteratively instead of recursing once per operator. Long string chains
+            // are common on ESP32 and would otherwise overflow the loopTask stack.
+            if (binary->op == "+") {
+                std::vector<std::shared_ptr<Expression>> terms;
+                std::shared_ptr<Expression> cursor = expression;
+                while (cursor->kind == ExprKind::Binary) {
+                    const auto node = std::static_pointer_cast<BinaryExpr>(cursor);
+                    if (node->op != "+") {
+                        break;
+                    }
+                    terms.push_back(node->right);
+                    cursor = node->left;
+                }
+                Value result = evaluate(cursor);
+                for (auto it = terms.rbegin(); it != terms.rend(); ++it) {
+                    Value right = evaluate(*it);
+                    result = apply_binary(std::move(result), "+", std::move(right), "");
+                }
+                return result;
+            }
+
             Value left = evaluate(binary->left);
             Value right = evaluate(binary->right);
             return apply_binary(std::move(left), binary->op, std::move(right), "");
